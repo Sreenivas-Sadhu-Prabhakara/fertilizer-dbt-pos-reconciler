@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Fertilizer DBT PoS Reconciler · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> DBT PoS Reconciler <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your data is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Agriculture inputs · India</p>
+    <h1>Fertilizer DBT PoS and stock register reconciler</h1>
+    <p class="lede">Import your PoS sales, your receipts and your opening stock. See, product by product and batch by batch, where the PoS stock and your stock register part company, and every negative or implausible figure, before an inspector does.</p>
+    <div class="who">
+      <span class="pill">FCO-authorised retail dealers</span>
+      <span class="pill reg">Fertiliser (Control) Order, 1985 · Fertilizer DBT · iFMS/mFMS PoS</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="recon" aria-pressed="true">Reconciliation</button>
+    <button type="button" data-tab="exceptions" aria-pressed="false">Exceptions</button>
+    <button type="button" data-tab="register" aria-pressed="false">Stock register</button>
+    <button type="button" data-tab="import" aria-pressed="false">Import files</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Products &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── reconciliation ───────── -->
+  <section class="card panel" id="panel-recon">
+    <h2>Register against PoS, by product</h2>
+    <p class="hint" id="period-line"></p>
+    <div class="counts" id="counts"></div>
+    <div class="tablewrap">
+      <table class="breakdown grid" id="product-table">
+        <thead>
+          <tr>
+            <th>Status</th><th>Product</th>
+            <th class="num">Opening</th><th class="num">Received</th><th class="num">Sold (PoS)</th>
+            <th class="num">Register closing</th><th class="num">PoS closing</th><th class="num">Gap</th><th class="num">Physical</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="recon-empty" hidden>Nothing imported yet. Go to <strong>Import files</strong>, or load the worked example to see how it works.</p>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="load-example">Load the worked example</button>
+      <a class="btn ghost" href="api/reconciliation.csv">Download reconciliation</a>
+    </div>
+
+    <h3 class="sub">By batch</h3>
+    <p class="hint">Opening stock and receipts carry their batch. A PoS sale with no batch is taken from the oldest batch in stock first; a sale that names a batch is taken from that batch.</p>
+    <div class="tablewrap">
+      <table class="breakdown grid" id="batch-table">
+        <thead>
+          <tr>
+            <th>Product</th><th>Batch</th>
+            <th class="num">Opening</th><th class="num">Received</th><th class="num">Sold</th><th class="num">Closing</th>
+            <th class="num">Lowest</th><th class="num">Physical</th><th class="num">Variance</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">Quantities are in kilograms, with bags alongside where the product's bag weight is set. The PoS closing is worked out as PoS opening plus the receipts acknowledged on the device less the PoS sales; where you imported the PoS's own stock figure, the gap is measured against that instead. This tool reads only the files you give it. It has no connection to the PoS device, iFMS or any government system.</p>
+  </section>
+
+  <!-- ───────── exceptions ───────── -->
+  <section class="card panel" id="panel-exceptions" hidden>
+    <h2>What to look at, worst first</h2>
+    <div class="seg" id="sev-filter" role="group" aria-label="Show">
+      <button type="button" data-sev="all" aria-pressed="true">All</button>
+      <button type="button" data-sev="high" aria-pressed="false">High</button>
+      <button type="button" data-sev="medium" aria-pressed="false">Medium</button>
+      <button type="button" data-sev="low" aria-pressed="false">Low</button>
+    </div>
+    <ul class="exlist" id="exceptions"></ul>
+    <p class="empty" id="ex-empty" hidden>No exceptions. The register and the PoS agree on everything you imported.</p>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/exceptions.csv">Download exceptions</a>
+    </div>
+    <p class="note"><strong>High</strong>: negative stock, an unknown batch, a gap between the register and the PoS, or stock missing on a physical count. <strong>Medium</strong>: things that cause or explain a high, such as an unacknowledged receipt, a receipt from a source not on file, or a sale above your bags-per-sale setting. <strong>Low</strong>: housekeeping.</p>
+  </section>
+
+  <!-- ───────── stock register ───────── -->
+  <section class="card panel" id="panel-register" hidden>
+    <h2>Stock register, day by day</h2>
+    <p class="hint">The register as the PoS sales and your receipts say it should read: for each product, every day stock moved, with the running balance. Copy it into your register, or check yours against it.</p>
+    <div class="field">
+      <label for="reg-product">Product</label>
+      <select id="reg-product"></select>
+    </div>
+    <div class="tablewrap">
+      <table class="breakdown grid" id="register-table">
+        <thead>
+          <tr><th>Date</th><th class="num">Opening</th><th class="num">Received</th><th>Received from</th><th class="num">Sold (PoS)</th><th class="num">Sales</th><th class="num">Closing</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/register.csv">Download the register</a>
+      <button class="btn ghost" type="button" id="print-register">Print it</button>
+    </div>
+  </section>
+
+  <!-- ───────── import ───────── -->
+  <section class="card panel" id="panel-import" hidden>
+    <h2>Import files</h2>
+    <p class="hint">CSV files with a header row. Column names are matched loosely (<code>Qty</code>, <code>Quantity</code>; <code>Bill No</code>, <code>Transaction ID</code>), quantities may be in bags, kg or MT, and dates in YYYY-MM-DD or DD-MM-YYYY. A bad row is skipped with a warning naming its line; the rest are kept.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="imp-kind">What is in the file</label>
+        <select id="imp-kind">
+          <option value="sales">PoS sales: date, transaction id, product, batch (optional), quantity, unit</option>
+          <option value="receipts">Receipts: date, supplier, invoice/challan, product, batch, quantity, unit, PoS ack</option>
+          <option value="opening">Opening stock: product, batch, quantity, unit</option>
+          <option value="posstock">PoS stock report: product, opening, closing, unit</option>
+          <option value="physical">Physical count: product, batch (optional), quantity, unit</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="imp-mode">Into what is there</label>
+        <select id="imp-mode">
+          <option value="replace">Replace rows of this kind</option>
+          <option value="append">Add to rows of this kind</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="imp-file">File</label>
+      <input type="file" id="imp-file" accept=".csv,text/csv">
+    </div>
+    <div class="field">
+      <label for="imp-text">or paste the CSV</label>
+      <textarea id="imp-text" rows="6" spellcheck="false"></textarea>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="imp-run">Import</button>
+    </div>
+    <div id="import-report"></div>
+
+    <h3 class="sub">What is loaded</h3>
+    <table class="breakdown" id="rows-table"><tbody></tbody></table>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="clear-all">Clear all imported rows</button>
+    </div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Products &amp; settings</h2>
+    <div class="row3">
+      <div class="field"><label for="s-name">Shop name</label><input type="text" id="s-name"></div>
+      <div class="field"><label for="s-auth">Authorisation no. <span class="hint">as on your letter</span></label><input type="text" id="s-auth"></div>
+      <div class="field"><label for="s-place">Place</label><input type="text" id="s-place"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="s-from">Period from <span class="hint">blank: the span of the data</span></label><div class="inp"><input type="date" id="s-from"></div></div>
+      <div class="field"><label for="s-to">Period to</label><div class="inp"><input type="date" id="s-to"></div></div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="s-cap">Flag a sale above this many bags <span class="hint">0 = off. Your own setting; any state cap: check current rules</span></label>
+        <input type="number" id="s-cap" min="0" step="1">
+      </div>
+      <div class="field">
+        <label for="s-tol">Treat a difference up to this many kg as a match <span class="hint">0 = exact</span></label>
+        <input type="number" id="s-tol" min="0" step="1">
+      </div>
+    </div>
+    <div class="field">
+      <label for="s-products">Products <span class="hint">code, name, bag kg, aliases separated by | (the names your PoS export and invoices use)</span></label>
+      <textarea id="s-products" rows="8" spellcheck="false"></textarea>
+    </div>
+    <div class="field">
+      <label for="s-oforms">Certificates of source on file <span class="hint">supplier, products separated by | (blank = all), valid to. Leave empty to switch the check off</span></label>
+      <textarea id="s-oforms" rows="4" spellcheck="false"></textarea>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="s-save">Save settings</button>
+    </div>
+    <p class="note">Bag weights in the starting list are the usual packing: urea in 45 kg bags, the others in 50 kg. The weight printed on the bag in your shop is the one that counts.</p>
+    <p class="hint" id="data-file-full"></p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your stock data stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

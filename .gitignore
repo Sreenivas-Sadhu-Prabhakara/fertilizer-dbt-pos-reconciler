@@ -1,0 +1,17 @@
+# the built binary
+/fertilizer-dbt-pos-reconciler
+/fertilizer-dbt-pos-reconciler.exe
+
+# the dealer's stock data — never commit it
+*-data.json
+*-data.json.tmp-*
+stock-register.csv
+exceptions.csv
+
+.tmp/
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+node_modules/
